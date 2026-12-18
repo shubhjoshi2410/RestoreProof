@@ -1,0 +1,127 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';img-src data:;base-uri 'none';form-action 'none'">
+<title>RestoreProof | Recovery lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e37;background:#eff3f5;font:15px/1.45 'Open Sans',Arial,sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1190px,94%);margin:auto}header,.hero{background:#0e2936;color:white}header>div,.row,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{padding:14px 0}header strong{font-size:21px;letter-spacing:-.8px;display:flex;align-items:center;gap:10px}svg{vertical-align:middle}small,.tag{font:bold 12px/1.4 monospace;letter-spacing:1px;text-transform:uppercase;color:#516977}header small{color:#83e4c9}button,select,input{background:#fff;color:inherit;border:1px solid #c6d3d8;border-radius:8px;font:inherit;padding:9px 13px;cursor:pointer;max-width:100%}button{font-weight:600;font-size:14px}button:hover,button[aria-pressed=true],.primary{background:#086c61;color:white;border-color:#086c61}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #448adc}h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1.5px;line-height:1.2;margin:5px 0}h2{margin:0;font-size:18px;letter-spacing:-.4px}p{margin:6px 0;color:#49606b}main{padding:23px 0}nav{justify-content:start;margin:18px 0 14px;gap:8px}nav button{flex:1}section{background:white;border:1px solid #dfe7ea;padding:21px;border-radius:15px;min-width:0}.hero{padding:22px 25px;border:0}.hero small{color:#b9ced7}.hero strong{display:block;font-size:32px;letter-spacing:-1px}.hero .row>div{flex:1}.hero p{color:#e1ebed;border-top:1px solid #37505b;padding-top:12px;margin:12px 0 0}.grid{display:grid;grid-template-columns:345px 1fr;gap:15px;margin-top:15px}label{display:block;font-size:13px;font-weight:600}select,input{display:block;width:100%;margin-top:5px;font-size:15px;padding:8px}input{cursor:text}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.fields label:last-child{grid-column:span 2}.tag{background:#e5f6f2;color:#016758;padding:5px 9px;border-radius:5px}#track{position:relative;margin:32px 0 16px;height:26px;background:#eef3f5;border-radius:5px;display:flex}#track i{position:absolute;height:38px;border-left:2px dashed #172e37;top:-6px}#track em{position:absolute;top:-21px;right:0;font:600 12px Arial;white-space:nowrap}#track span{border-right:1px solid white}.line{font-size:14px;padding:7px 0;border-bottom:1px solid #edf1f2}.line b{border-left:5px solid;padding-left:10px;font-weight:600}.line span{margin-left:auto;color:#57707b}.line strong{width:85px;text-align:right}.advice{padding:12px 14px;background:#edf7f5;border-radius:9px;margin-top:14px;color:#174e49}summary{cursor:pointer;font-weight:600}details{margin-top:14px;font-size:14px}footer{margin:15px 0;color:#536974;font-size:13px}dialog{width:min(530px,95%);border:none;border-radius:16px;padding:24px;color:inherit}dialog::backdrop{background:#071d2dcc}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 monospace}#error{color:#a03622}#file{margin:15px 0}#counts{margin-top:10px}#review{margin-top:15px}textarea{width:100%;height:155px;margin:10px 0}#evidence{margin-top:15px}#evidence p{font-size:14px}button:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero .row>div{flex:1 0 42%}.hero strong{font-size:23px}section,.hero{padding:15px}nav button{flex:1 0 45%}.line{gap:4px;font-size:13px}.line strong{width:65px}.row{gap:7px}header small{font-size:10px}}
+@media print{nav,button,dialog,details,header,#review{display:none}.hero,.hero small,.hero p{color:black;background:white}.grid{grid-template-columns:30% 1fr}.fields{display:block}section,.hero{padding:9px}*{print-color-adjust:exact}main{width:100%}}
+</style>
+<header><div><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#6be4bf" stroke-width="3"><path d="M5 12A12 12 0 1 1 5 21M4 4v9h9M11 17l4 4 7-8"/></svg>RestoreProof</strong><small>Recovery lab &nbsp; / &nbsp; v0.2</small></div></header>
+<main><div class=row><div><small>Payroll service &nbsp; / &nbsp; simulated outage at 09:00</small><h1 id=title></h1></div><div class=row><button id=importer>Import job report</button><button class=primary onclick="print()">Print / Save PDF</button></div></div>
+<nav aria-label="Recovery scenarios"><button>01 &nbsp; Local disk</button><button>02 &nbsp; Storage lost</button><button>03 &nbsp; Faster fallback</button><button>04 &nbsp; No usable copy</button></nav>
+<section class=hero aria-live=polite><div class=row><div><small id=source>Sample jobs</small><strong id=jobs></strong></div><div><small>Estimated duration</small><strong id=total></strong></div><div><small>Finish time</small><strong id=end></strong></div><div><small>Deadline margin</small><strong id=gap></strong></div></div><p id=verdict></p></section>
+<div class=grid><section><div class=row><h2>Recovery inputs</h2><small id=mode>Preset</small></div>
+<form id=settings><div class=fields>
+<label>Restore size · GB<input type=number required id=size min=1 max=100000></label>
+<label>Rate · MB/s<input type=number required id=rate min=1 max=100000></label>
+<label>Media wait · min<input type=number required id=wait min=0 max=10080></label>
+<label>Target · hours<input type=number required id=target min=1 max=168></label>
+<label>Available copy<select id=copy><option>Local disk</option><option>Off-site copy</option><option>No accessible copy</option></select></label></div>
+<label>Last restore drill<select id=proof><option>No record</option><option>Passed</option><option>Failed</option></select></label></form></section>
+<section><div class=row><h2>Recovery sequence</h2><span id=status class=tag></span></div><div id=track></div><div id=steps></div><div class=advice id=tip></div>
+<details><summary>How the estimate works</summary><p>Transfer minutes = GB × 1,000 ÷ MB/s ÷ 60, rounded up. Add media wait, 20 minutes for identity services and 30 minutes for payroll validation. Tasks run in order. The rate is sustained restore speed. Backup throughput cannot establish this rate.</p><p>Changing copy type keeps your inputs. Presets reset the drill. Job counts provide context only. Neither job success nor a previous drill proves the current copy works.</p></details></section></div>
+<section id=evidence><div class=row><h2>Backup evidence</h2><button id=reset>Use sample jobs</button></div><p id=counts></p><p>Report counts do not identify a usable payroll copy. Set availability and restore speed independently.</p></section>
+<section id=review><details style="margin:0"><summary>AI review &nbsp; · &nbsp; Prepare a brief for Irys or another assistant</summary><p>Only aggregate counts and drill assumptions appear below. Review before sharing externally. No automatic upload.</p><textarea readonly aria-label="AI prompt" id=promptText></textarea><button id=selectText>Select brief</button> <button hidden id=ask>Send to configured model</button><pre id=answer></pre></details></section>
+<footer>Planning exercise only. No restore is performed. Reports are parsed locally. Reload to clear.</footer></main>
+<dialog id=modal><div class=row><h2>Import job report</h2><button onclick="el('modal').close()">Close</button></div><p>Choose a Commvault HTML summary with an All row or a job CSV with a Status or Result column, including compatible Veeam exports. One row per job. Maximum 5 MB.</p><input id=file type=file accept=".html,.htm,.csv"><p id=error role=alert></p><p>Only counts are retained. Importing replaces the sample job totals. It does not change the recovery inputs.</p></dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')];
+const duration=m=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+const clock=m=>[Math.floor(m/60)%24,m%60].map(n=>('0'+n).slice(-2)).join(':')+(m>=1440?' +'+Math.floor(m/1440)+'d':'');
+const sample={total:3,pass:3,issue:0,pending:0,other:0};
+let jobs=sample,revision=0;
+function calculate(size,rate,wait,target){
+ const transfer=Math.ceil(size*1000/(rate*60)),minutes=50+transfer+wait,windowMin=target*60-50-wait;
+ return {transfer,minutes,left:target*60-minutes,minimum:windowMin>0?Math.ceil(size*1000/(60*windowMin)):null};
+}
+function csvRows(s){
+ let rows=[],row=[],v='',quote=false;
+ for(let i=0;i<=s.length;i++){
+  const c=s[i]??'\n';
+  if(c==='"'){if(quote&&s[i+1]==='"'){v+='"';i++}else quote=!quote}
+  else if(!quote&&(c===','||c==='\n')){row.push(v.trim());v='';if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[]}}
+  else v+=c;
+ }
+ if(quote)throw Error('Unclosed CSV quote.');
+ return rows;
+}
+function parseReport(s,html){
+ const norm=x=>x.trim().toLowerCase().replace(/\s+/g,' ');
+ if(html){
+  const tpl=document.createElement('template');tpl.innerHTML=s;
+  let totals=[];
+  for(const table of tpl.content.querySelectorAll('table')){
+   let h;
+   for(const row of table.rows){
+    const cells=Array.from(row.cells,c=>norm(c.textContent));
+    if(cells.includes('total jobs')&&cells.includes('completed')){h=cells;continue}
+    if(!h||cells[0]!=='all')continue;
+    function get(k){const n=cells[h.indexOf(k)];if(!/^\d{1,9}$/.test(n))throw Error('Missing or invalid summary column: '+k);return +n}
+    const total=get('total jobs'),pass=get('completed'),issue=['completed with errors','completed with warnings','killed','unsuccessful'].reduce((a,k)=>a+get(k),0),pending=get('running')+get('delayed')+get('no run');
+    if(!total||total<pass+issue+pending)throw Error('Empty or inconsistent summary.');
+    totals.push({total,pass,issue,pending,other:total-pass-issue-pending});
+   }
+  }
+  if(totals.length!==1)throw Error('Expected exactly one Commvault All summary row.');
+  return totals[0];
+ }
+ const [header,...rows]=csvRows(s),col=header?.findIndex(x=>['result','status','job status','last result'].includes(norm(x)));
+ if(!(col>=0)||!rows.length)throw Error('Expected a Status or Result header and job rows.');
+ const out={total:rows.length,pass:0,issue:0,pending:0,other:0};
+ for(const r of rows){
+  if(r.length!==header.length)throw Error('CSV column count varies. Check delimiters.');
+  const x=norm(r[col]);
+  out[/^(success|succeeded|completed|passed)$/.test(x)?'pass':/^(failed|failure|warning|error|completed with (errors|warnings)|killed|unsuccessful)$/.test(x)?'issue':/^(running|delayed|no run|pending|in progress)$/.test(x)?'pending':'other']++;
+ }
+ return out;
+}
+function update(){
+ revision++;el('answer').textContent='';
+ const size=+el('size').value,rate=+el('rate').value,wait=+el('wait').value,target=+el('target').value;
+ const blocked=el('copy').selectedIndex===2,invalid=!el('settings').checkValidity(),proof=el('proof').selectedIndex;
+ const {transfer,minutes,left,minimum}=calculate(size,rate,wait,target),ok=!blocked&&!invalid;
+ el('title').textContent=el('target').checkValidity()?'Can payroll reopen by '+clock(540+target*60)+'?':'Set a recovery deadline';
+ el('source').textContent=jobs===sample?'Sample jobs passed':'Report jobs passed';
+ el('jobs').textContent=jobs.pass+' / '+jobs.total;
+ el('counts').textContent=(jobs===sample?'Synthetic example':'Imported report')+'  ·  '+jobs.pass+' passed  ·  '+jobs.issue+' errors / warnings  ·  '+jobs.pending+' pending / no run  ·  '+jobs.other+' other';
+ el('total').textContent=ok?duration(minutes):'Unknown';
+ el('end').textContent=ok?clock(540+minutes):'—';
+ el('gap').textContent=ok?(left===0?'On target':duration(Math.abs(left))+(left<0?' late':' spare')):'Unknown';
+ el('gap').style.color=ok&&left>=0?'#78e5bc':'#ffb18b';
+ el('verdict').textContent=blocked?'Blocked. No accessible copy is available.':invalid?'Enter whole numbers within the allowed ranges.':(left<0?'The plan misses the deadline. ':'The estimate fits the deadline. ')+['No restore drill is on record.','The previous drill passed. Recheck after changes.','The last drill failed. Investigate before relying on this plan.'][proof];
+ el('status').textContent=blocked?'Blocked':invalid?'Check inputs':proof===2?'Drill failed':left<0?'Over target':'Within target';
+ el('status').style.background=ok&&left>=0&&proof!==2?'#d7f6e9':'#ffdfcb';
+ const phases=[['Retrieve media',wait,'#c47d32'],['Identity services',20,'#7060ba'],['Restore payroll',transfer,'#118373'],['Validate payroll',30,'#3672b3']];
+ const scale=Math.max(target*60,minutes);
+ el('track').style.display=ok?'flex':'none';
+ el('track').innerHTML=ok?phases.map(([n,m,c])=>'<span style="background:'+c+';width:'+100*m/scale+'%"></span>').join('')+'<i style="left:'+target*6000/scale+'%"><em>Target</em></i>':'';
+ let t=540;
+ el('steps').innerHTML=ok?phases.map(([n,m,c])=>'<div class=line><b style="border-color:'+c+'">'+n+'</b><span>'+clock(t+=m)+'</span><strong>'+duration(m)+'</strong></div>').join(''):'';
+ el('tip').textContent=blocked?'Locate a readable alternative copy and verify access before estimating recovery.':invalid?'Check the highlighted fields.':(minimum?'Minimum sustained rate for this deadline is '+minimum+' MB/s (whole units). ':'Media wait and fixed tasks consume the entire window. Reduce the delay first. ')+(proof===2?'Resolve the failed drill first.':'Verify with a timed restore in an isolated lab.');
+ el('promptText').value='Review this fictional payroll outage as a recovery engineer. List two risks, cite the supplied figures, and propose one safe lab test. Distinguish assumptions and evidence. Never infer recoverability from completed jobs. '+el('counts').textContent+'. '+el('title').textContent+' Outage 09:00. '+el('copy').value+'. '+(ok?[size+' GB',rate+' MB/s',wait+' min media delay','50 min fixed tasks',duration(minutes),el('gap').textContent].join(', '):'No timing estimate.')+' '+el('verdict').textContent;
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));el('mode').textContent='Preset';
+ el('copy').selectedIndex=[0,1,1,2][i];el('size').value=900;el('rate').value=[150,50,125,50][i];el('wait').value=i?60:0;el('target').value=4;el('proof').selectedIndex=0;update()
+});
+el('settings').oninput=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',false));el('mode').textContent='Custom';update()};
+el('settings').onsubmit=e=>e.preventDefault();
+el('importer').onclick=()=>{el('error').textContent='';el('modal').showModal()};
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+ if(f.size>5000000||!/[.](csv|html?)$/i.test(f.name))throw Error('Select a CSV or HTML file up to 5 MB.');
+ const next=parseReport(await f.text(),!/[.]csv$/i.test(f.name));jobs=next;update();el('modal').close()
+ }catch(err){el('error').textContent=err.message}finally{e.target.value=''}
+};
+el('reset').onclick=()=>{jobs=sample;update()};
+el('selectText').onclick=()=>el('promptText').select();
+if(location.hostname==='127.0.0.1'&&location.port==='8787')el('ask').hidden=false;
+el('ask').onclick=async()=>{
+ const rev=revision;el('ask').disabled=true;el('answer').textContent='Reviewing…';
+ try{const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brief:el('promptText').value})});const data=await r.json();if(rev===revision)el('answer').textContent=data.review||data.error}
+ catch{if(rev===revision)el('answer').textContent='Review unavailable. Use the manual brief.'}finally{el('ask').disabled=false}
+};
+buttons[0].click()
+</script></main></html>
