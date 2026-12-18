@@ -24,3 +24,9 @@ For local use with a trusted OpenAI-compatible HTTPS chat completions endpoint, 
 Python 3.10+, pip install playwright, then python -m playwright install chromium and python check.py. Optionally set CHROME_PATH to a Chromium executable. Run python check_bridge.py with port 8787 free for a mocked provider test. Include fictional examples and expected results with changes. No customer logs in issues or pull requests.
 ## License
 MIT. See LICENSE.
+
+## Stress test and feedback
+Compare the active plan with a 20% slower transfer (rounded down to whole MB/s) and an additional 30-minute wait. The two stresses are independent. Select Faster fallback, then apply the slowdown. Recovery takes 260 minutes and misses the four-hour deadline by 20 minutes. Share synthetic observations via the public issue link. Avoid identifying data and confidential reports.
+
+## AI benchmark
+The six-case exercise exports a synthetic prompt for Irys Web or another assistant. Paste the unedited JSON response to compare total minutes and status with a fixed answer key. Record the tool, date, raw reply and exact-match count. Results from pasted replies are self-reported. Passing automated tests validates the scoring code only.

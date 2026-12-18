@@ -30,3 +30,15 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':375,'height':810})
     assert page.evaluate('document.body.scrollWidth<=375')
     print('14 browser checks passed')
+    page.locator('nav button').nth(2).click()
+    assert '20 min late' in page.inner_text('#compare')
+    page.click('#apply')
+    assert page.inner_text('#total')=='4h 20m'
+    page.click('#benchmark summary')
+    import json
+    fixture=[dict(id=i+1,minutes=m,status='BLOCKED' if m is None else 'MET' if m<=240 else 'LATE') for i,m in enumerate([150,410,241,240,None,260])]
+    for data,score in [(fixture,'6/6'),(fixture[:-1],'Paste a JSON'),(fixture[:-1]+[dict(id=6,minutes=240,status='MET')],'5/6')]:
+        page.fill('#reply',json.dumps(data))
+        page.click('#verify')
+        assert page.inner_text('#score').startswith(score)
+    print('5 stress and scoring checks passed')
